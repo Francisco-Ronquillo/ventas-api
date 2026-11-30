@@ -1,0 +1,40 @@
+name: CI-CD
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    name: Construccion y pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener codigo fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Validar configuraciones de variantes
+        run: python scripts/validate_config.py
+
+      - name: Ejecutar pruebas automatizadas
+        run: pytest -v
+
+      - name: Empaquetar artefacto
+        run: |
+          mkdir -p dist
+          zip -r dist/ventas-api.zip . -x "venv/*" ".git/*" "dist/*" "*.db"
+
+      - name: Subir artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ventas-api-build
+          path: dist/ventas-api.zip
