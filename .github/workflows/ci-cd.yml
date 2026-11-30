@@ -38,3 +38,15 @@ jobs:
         with:
           name: ventas-api-build
           path: dist/ventas-api.zip
+
+  deploy:
+    name: Despliegue a Render
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar despliegue de la variante basica
+        run: curl -f -X POST "${{ secrets.RENDER_HOOK_BASIC }}"
+
+      - name: Disparar despliegue de la variante premium
+        run: curl -f -X POST "${{ secrets.RENDER_HOOK_PREMIUM }}"
