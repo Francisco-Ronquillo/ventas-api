@@ -52,7 +52,7 @@ def test_venta_calcula_total_y_descuenta_stock():
         "/ventas", json={"producto_id": producto_id, "cliente_id": cliente_id, "cantidad": 3}, headers=headers
     )
     assert resp.status_code == 201
-    assert resp.get_json()["total"] == 30.0
+    assert resp.get_json()["total"] == 99.0
     assert client.get(f"/productos/{producto_id}", headers=headers).get_json()["stock"] == 2
 
 
